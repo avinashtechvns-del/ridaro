@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ridaro - Professional Transport Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.15.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.15.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.15.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.15.0/firebase-storage-compat.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .fade-in { animation: fadeIn 0.3s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .gradient-bg { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .hover-scale { transition: transform 0.2s; }
+        .hover-scale:hover { transform: scale(1.02); }
+        .file-upload-area { border: 2px dashed #cbd5e0; transition: all 0.3s; }
+        .file-upload-area:hover { border-color: #667eea; background-color: #f7fafc; }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation -->
+    <nav id="navbar" class="bg-white shadow-lg fixed w-full top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <i class="fas fa-ship text-purple-600 text-2xl mr-3"></i>
+                    <span class="font-bold text-xl text-gray-800">Ridaro</span>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button id="navLogin" class="text-gray-600 hover:text-purple-600 px-3 py-2 rounded-md text-sm font-medium">Login</button>
+                    <button id="navSignup" class="bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700 transition">Sign Up</button>
+                    <div id="navUserInfo" class="hidden items-center space-x-3">
+                        <span id="navUserName" class="text-gray-700"></span>
+                        <button id="navLogout" class="text-red-500 hover:text-red-700 text-sm">Logout</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="pt-16">
+        <!-- Landing Section -->
+        <section id="landingSection" class="min-h-screen flex items-center justify-center gradient-bg">
+            <div class="text-center text-white px-4">
+                <h1 class="text-5xl md:text-6xl font-bold mb-6 fade-in">Welcome to Ridaro</h1>
+                <p class="text-xl md:text-2xl mb-8 fade-in">Your Professional Transport Platform</p>
+                <div class="space-x-4 fade-in">
+                    <button onclick="showCustomerLogin()" class="bg-white text-purple-600 px-8 py-3 rounded-full font-semibold hover:bg-gray-100 transition hover-scale">
+                        <i class="fas fa-user mr-2"></i>Book a Ride
+                    </button>
+                    <button onclick="showCaptainSignup()" class="bg-transparent border-2 border-white text-white px-8 py-3 rounded-full font-semibold hover:bg-white hover:text-purple-600 transition hover-scale">
+                        <i class="fas fa-motorcycle mr-2"></i>Become a Captain
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Customer Login Section -->
+        <section id="customerLoginSection" class="hidden min-h-screen flex items-center justify-center bg-gray-50">
+            <div class="bg-white rounded-lg shadow-xl p-8 w-full max-w-md fade-in">
+                <h2 class="text-3xl font-bold text-center mb-6 text-gray-800">Customer Login</h2>
+                <form id="customerLoginForm" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Phone Number</label>
+                        <div class="flex">
+                            <select class="border border-gray-300 rounded-l-lg px-3 py-2 bg-gray-50">
+                                <option>+91</option><option>+1</option><option>+44</option>
+                            </select>
+                            <input type="tel" id="customerPhone" placeholder="Enter phone number" required class="flex-1 border border-gray-300 rounded-r-lg px-4 py-2 focus:ring-2 focus:ring-purple-500">
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full bg-purple-600 text-white py-3 rounded-lg hover:bg-purple-700 transition font-semibold">Send OTP</button>
+                </form>
+                <div id="otpSection" class="hidden mt-6">
+                    <p class="text-center text-gray-600 mb-4">Enter OTP sent to your phone</p>
+                    <div class="flex justify-center space-x-2">
+                        <input type="text" maxlength="1" class="otp-input w-12 h-12 border border-gray-300 rounded-lg text-center text-xl font-semibold">
+                        <input type="text" maxlength="1" class="otp-input w-12 h-12 border border-gray-300 rounded-lg text-center text-xl font-semibold">
+                        <input type="text" maxlength="1" class="otp-input w-12 h-12 border border-gray-300 rounded-lg text-center text-xl font-semibold">
+                        <input type="text" maxlength="1" class="otp-input w-12 h-12 border border-gray-300 rounded-lg text-center text-xl font-semibold">
+                        <input type="text" maxlength="1" class="otp-input w-12 h-12 border border-gray-300 rounded-lg text-center text-xl font-semibold">
+                        <input type="text" maxlength="1" class="otp-input w-12 h-12 border border-gray-300 rounded-lg text-center text-xl font-semibold">
+                    </div>
+                    <button onclick="verifyOTP()" class="w-full mt-4 bg-green-600 text-white py-3 rounded-lg hover:bg-green-700 transition font-semibold">Verify OTP</button>
+                </div>
+                <div class="mt-6 text-center">
+                    <button onclick="showLanding()" class="text-purple-600 hover:text-purple-800 text-sm"><i class="fas fa-arrow-left mr-2"></i>Back to Home</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Captain Registration -->
+        <section id="captainSignupSection" class="hidden min-h-screen bg-gray-50 py-8">
+            <div class="max-w-4xl mx-auto px-4">
+                <div class="bg-white rounded-lg shadow-xl p-8">
+                    <h2 class="text-3xl font-bold text-center mb-8 text-gray-800">Captain Registration</h2>
+                    
+                    <!-- Progress Bar -->
+                    <div class="mb-8">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center">
+                                <div id="step1Circle" class="w-10 h-10 bg-purple-600 text-white rounded-full flex items-center justify-center font-semibold">1</div>
+                                <span class="ml-2 text-sm font-medium">Personal Info</span>
+                            </div>
+                            <div class="flex-1 h-1 bg-gray-200 mx-4"><div id="progress1" class="h-1 bg-purple-600 transition-all duration-300" style="width: 0%"></div></div>
+                            <div class="flex items-center">
+                                <div id="step2Circle" class="w-10 h-10 bg-gray-300 text-white rounded-full flex items-center justify-center font-semibold">2</div>
+                                <span class="ml-2 text-sm font-medium">Vehicle Info</span>
+                            </div>
+                            <div class="flex-1 h-1 bg-gray-200 mx-4"><div id="progress2" class="h-1 bg-gray-300 transition-all duration-300" style="width: 0%"></div></div>
+                            <div class="flex items-center">
+                                <div id="step3Circle" class="w-10 h-10 bg-gray-300 text-white rounded-full flex items-center justify-center font-semibold">3</div>
+                                <span class="ml-2 text-sm font-medium">Documents</span>
+                            </div>
+                            <div class="flex-1 h-1 bg-gray-200 mx-4"><div id="progress3" class="h-1 bg-gray-300 transition-all duration-300" style="width: 0%"></div></div>
+                            <div class="flex items-center">
+                                <div id="step4Circle" class="w-10 h-10 bg-gray-300 text-white rounded-full flex items-center justify-center font-semibold">4</div>
+                                <span class="ml-2 text-sm font-medium">Review</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 1: Personal Information -->
+                    <div id="step1" class="step-content">
+                        <h3 class="text-xl font-semibold mb-6">Personal Information</h3>
+                        <form class="space-y-4">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div><label class="block text-sm font-medium text-gray-700 mb-2">Full Name</label><input type="text" id="captainName" required class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-purple-500"></div>
+                                <div><label class="block text-sm font-medium text-gray-700 mb-2">Email</label><input type="email" id="captainEmail" required class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-purple-500"></div>
+                                <div><label class="block text-sm font-medium text-gray-700 mb-2">Phone Number</label><input type="tel" id="captainPhone" required class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-purple-500"></div>
+                                <div><label class="block text-sm font-medium text-gray-700 mb-2">Date of Birth</label><input type="date" id="captainDOB" required class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-purple-500"></div>
+                                <div><label class="block text-sm font-medium text-gray-700 mb-2">Address</label><input type="text" id="captainAddress" required class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-purple-500"></div>
+                                <div><label class="block text-sm font-medium text-gray-700 mb-2">City</label><input type="text" id="captainCity" required class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-purple-500"></div>
+                            </div>
+                            <div class="flex justify-end">
+                                <button type="button" onclick="nextStep(1)" class="bg-purple-600 text-white px-6 py-2 rounded-lg hover:bg-purple-700 transition">Next <i class="fas fa-arrow-right ml-2"></i></button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Step 2: Vehicle Information -->
+                    <div id="step2" class="step-content hidden">
+                        <h3 class="text-xl font-semibold mb-6">Vehicle Information</h3>
+                        <form class="space-y-4">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div><label class="block text-sm font-medium text-gray-700 mb-2">Vehicle Type</label><select id="vehicleType" required class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-purple-500"><option value="">Select Vehicle Type</option><option value="motorcycle">Motorcycle</option><option value="car">Car</option><option value="auto">Auto Rickshaw</option><option value="truck">Truck</option></select></div>
+                                <div><label class="block text-sm font-medium text-gray-700 mb-2">Vehicle Brand</label><input type="text" id="vehicleBrand" required class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-purple-500"></div>
+                                <div><label class="block text-sm font-medium text-gray-700 mb-2">Vehicle Model</label><input type="text" id="vehicleModel" required class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-purple-500"></div>
+                                <div><label class="block text-sm font-medium text-gray-700 mb-2">Vehicle Number</label><input type="text" id="vehicleNumber" required class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-purple-500"></div>
+                                <div><label class="block text-sm font-medium text-gray-700 mb-2">Registration Year</label><input type="number" id="registrationYear" required class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-purple-500"></div>
+                                <div><label class="block text-sm font-medium text-gray-700 mb-2">Vehicle Color</label><input type="text" id="vehicleColor" required class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-purple-500"></div>
+                            </div>
+                            <div class="flex justify-between">
+                                <button type="button" onclick="prevStep(2)" class="bg-gray-300 text-gray-700 px-6 py-2 rounded-lg hover:bg-gray-400 transition"><i class="fas fa-arrow-left mr-2"></i> Previous</button>
+                                <button type="button" onclick="nextStep(2)" class="bg-purple-600 text-white px-6 py-2 rounded-lg hover:bg-purple-700 transition">Next <i class="fas fa-arrow-right ml-2"></i></button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Step 3: Documents Upload -->
+                    <div id="step3" class="step-content hidden">
+                        <h3 class="text-xl font-semibold mb-6">Upload Documents</h3>
+                        <form class="space-y-6">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">ID Proof (Aadhar/Passport)</label>
+                                    <div class="file-upload-area rounded-lg p-4 text-center cursor-pointer" onclick="document.getElementById('idProof').click()">
+                                        <i class="fas fa-cloud-upload-alt text-4xl text-gray-400 mb-2"></i>
+                                        <p class="text-sm text-gray-600">Click to upload or drag and drop</p>
+                                        <input type="file" id="idProof" accept="image/*" class="hidden" onchange="handleFileUpload('idProof', this)">
+                                        <div id="idProofPreview" class="mt-2"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Driving License</label>
+                                    <div class="file-upload-area rounded-lg p-4 text-center cursor-pointer" onclick="document.getElementById('drivingLicense').click()">
+                                        <i class="fas fa-cloud-upload-alt text-4xl text-gray-400 mb-2"></i>
+                                        <p class="text-sm text-gray-600">Click to upload or drag and drop</p>
+                                        <input type="file" id="drivingLicense" accept="image/*" class="hidden" onchange="handleFileUpload('drivingLicense', this)">
+                                        <div id="drivingLicensePreview" class="mt-2"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Vehicle Registration</label>
+                                    <div class="file-upload-area rounded-lg p-4 text-center cursor-pointer" onclick="document.getElementById('vehicleRegistration').click()">
+                                        <i class="fas fa-cloud-upload-alt text-4xl text-gray-400 mb-2"></i>
+                                        <p class="text-sm text-gray-600">Click to upload or drag and drop</p>
+                                        <input type="file" id="vehicleRegistration" accept="image/*" class="hidden" onchange="handleFileUpload('vehicleRegistration', this)">
+                                        <div id="vehicleRegistrationPreview" class="mt-2"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Insurance Certificate</label>
+                                    <div class="file-upload-area rounded-lg p-4 text-center cursor-pointer" onclick="document.getElementById('insurance').click()">
+                                        <i class="fas fa-cloud-upload-alt text-4xl text-gray-400 mb-2"></i>
+                                        <p class="text-sm text-gray-600">Click to upload or drag and drop</p>
+                                        <input type="file" id="insurance" accept="image/*" class="hidden" onchange="handleFileUpload('insurance', this)">
+                                        <div id="insurancePreview" class="mt-2"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex justify-between">
+                                <button type="button" onclick="prevStep(3)" class="bg-gray-300 text-gray-700 px-6 py-2 rounded-lg hover:bg-gray-400 transition"><i class="fas fa-arrow-left mr-2"></i> Previous</button>
+                                <button type="button" onclick="nextStep(3)" class="bg-purple-600 text-white px-6 py-2 rounded-lg hover:bg-purple-700 transition">Next <i class="fas fa-arrow-right ml-2"></i></button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Step 4: Review -->
+                    <div id="step4" class="step-content hidden">
+                        <h3 class="text-xl font-semibold mb-6">Review Your Information</h3>
+                        <div id="reviewContent" class="space-y-4"></div>
+                        <div class="flex justify-between mt-8">
+                            <button type="button" onclick="prevStep(4)" class="bg-gray-300 text-gray-700 px-6 py-2 rounded-lg hover:bg-gray-400 transition"><i class="fas fa-arrow-left mr-2"></i> Previous</button>
+                            <button type="button" onclick="submitCaptainRegistration()" class="bg-green-600 text-white px-6 py-2 rounded-lg hover:bg-green-700 transition"><i class="fas fa-check mr-2"></i> Submit Registration</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-6 text-center">
+                    <button onclick="showLanding()" class="text-purple-600 hover:text-purple-800 text-sm"><i class="fas fa-arrow-left mr-2"></i>Back to Home</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Customer Dashboard -->
+        <section id="customerDashboard" class="hidden min-h-screen bg-gray-50">
+            <div class="max-w-7xl mx-auto px-4 py-8">
+                <h2 class="text-3xl font-bold mb-8">Customer Dashboard</h2>
+                
+                <div class="bg-white rounded-lg shadow-lg p-6 mb-8">
+                    <h3 class="text-xl font-semibold mb-4">Book a Ride</h3>
+                    <form id="bookingForm" class="space-y-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div><label class="block text-sm font-medium text-gray-700 mb-2">Pickup Location</label><input type="text" id="pickupLocation" required class="w-full border border-gray-300 rounded-lg px-4 py-2"></div>
+                            <div><label class="block text-sm font-medium text-gray-700 mb-2">Drop Location</label><input type="text" id="dropLocation" required class="w-full border border-gray-300 rounded-lg px-4 py-2"></div>
+                            <div><label class="block text-sm font-medium text-gray-700 mb-2">Vehicle Type</label><select id="rideVehicleType" required class="w-full border border-gray-300 rounded-lg px-4 py-2"><option value="motorcycle">Motorcycle</option><option value="car">Car</option><option value="auto">Auto Rickshaw</option><option value="truck">Truck</option></select></div>
+                            <div><label class="block text-sm font-medium text-gray-700 mb-2">Date & Time</label><input type="datetime-local" id="rideDateTime" required class="w-full border border-gray-300 rounded-lg px-4 py-2"></div>
+                        </div>
+                        <button type="submit" class="w-full bg-purple-600 text-white py-3 rounded-lg hover:bg-purple-700 transition font-semibold"><i class="fas fa-search mr-2"></i>Find Available Captains</button>
+                    </form>
+                </div>
+
+                <div id="availableCaptains" class="hidden bg-white rounded-lg shadow-lg p-6 mb-8">
+                    <h3 class="text-xl font-semibold mb-4">Available Captains</h3>
+                    <div id="captainsList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+                </div>
+
+                <div class="bg-white rounded-lg shadow-lg p-6">
+                    <h3 class="text-xl font-semibold mb-4">Your Bookings</h3>
+                    <div id="bookingHistory" class="space-y-4"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Captain Dashboard -->
+        <section id="captainDashboard" class="hidden min-h-screen bg-gray-50">
+            <div class="max-w-7xl mx-auto px-4 py-8">
+                <h2 class="text-3xl font-bold mb-8">Captain Dashboard</h2>
+                
+                <div id="captainStatusCard" class="bg-white rounded-lg shadow-lg p-6 mb-8">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-xl font-semibold">Your Status</h3>
+                            <p id="captainStatusText" class="text-gray-600 mt-2">Pending Approval</p>
+                        </div>
+                        <div id="statusBadge" class="px-4 py-2 bg-yellow-100 text-yellow-800 rounded-full font-semibold"><i class="fas fa-clock mr-2"></i>Pending</div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                    <div class="bg-white rounded-lg shadow-lg p-6">
+                        <h3 class="text-lg font-semibold text-gray-700">Today's Earnings</h3>
+                        <p class="text-3xl font-bold text-green-600 mt-2">₹<span id="todayEarnings">0</span></p>
+                    </div>
+                    <div class="bg-white rounded-lg shadow-lg p-6">
+                        <h3 class="text-lg font-semibold text-gray-700">Weekly Earnings</h3>
+                        <p class="text-3xl font-bold text-blue-600 mt-2">₹<span id="weeklyEarnings">0</span></p>
+                    </div>
+                    <div class="bg-white rounded-lg shadow-lg p-6">
+                        <h3 class="text-lg font-semibold text-gray-700">Total Rides</h3>
+                        <p class="text-3xl font-bold text-purple-600 mt-2" id="totalRides">0</p>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-lg shadow-lg p-6">
+                    <h3 class="text-xl font-semibold mb-4">Ride Requests</h3>
+                    <div id="rideRequests" class="space-y-4"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Admin Dashboard -->
+        <section id="adminDashboard" class="hidden min-h-screen bg-gray-50">
+            <div class="max-w-7xl mx-auto px-4 py-8">
+                <h2 class="text-3xl font-bold mb-8">Admin Dashboard</h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                    <div class="bg-white rounded-lg shadow-lg p-6">
+                        <h3 class="text-lg font-semibold text-gray-700">Total Customers</h3>
+                        <p class="text-3xl font-bold text-blue-600 mt-2" id="totalCustomers">0</p>
+                    </div>
+                    <div class="bg-white rounded-lg shadow-lg p-6">
+                        <h3 class="text-lg font-semibold text-gray-700">Total Captains</h3>
+                        <p class="text-3xl font-bold text-green-600 mt-2" id="totalCaptains">0</p>
+                    </div>
+                    <div class="bg-white rounded-lg shadow-lg p-6">
+                        <h3 class="text-lg font-semibold text-gray-700">Pending Approvals</h3>
+                        <p class="text-3xl font-bold text-yellow-600 mt-2" id="pendingApprovals">0</p>
+                    </div>
+                    <div class="bg-white rounded-lg shadow-lg p-6">
+                        <h3 class="text-lg font-semibold text-gray-700">Total Bookings</h3>
+                        <p class="text-3xl font-bold text-purple-600 mt-2" id="totalBookings">0</p>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-lg shadow-lg p-6 mb-8">
+                    <h3 class="text-xl font-semibold mb-4">Pending Captain Approvals</h3>
+                    <div id="pendingCaptains" class="space-y-4"></div>
+                </div>
+
+                <div class="bg-white rounded-lg shadow-lg p-6">
+                    <h3 class="text-xl font-semibold mb-4">All Users</h3>
+                    <div class="mb-4">
+                        <input type="text" id="userSearch" placeholder="Search users..." class="w-full border border-gray-300 rounded-lg px-4 py-2">
+                    </div>
+                    <div id="allUsers" class="overflow-x-auto"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-4 right-4 hidden bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg fade-in">
+        <div class="flex items-center">
+            <i class="fas fa-check-circle mr-2"></i>
+            <span id="toastMessage">Success!</span>
+        </div>
+    </div>
+
+    <script>
+        // Firebase Configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyDummyKeyForTesting",
+            authDomain: "ridaro-platform.firebaseapp.com",
+            projectId: "ridaro-platform",
+            storageBucket: "ridaro-platform.appspot.com",
+            messagingSenderId: "123456789",
+            appId: "1:123456789:web:abcdef123456"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+        const storage = firebase.storage();
+
+        // Global State
+        let currentUser = null;
+        let currentStep = 1;
+        let uploadedFiles = {};
+        let captainData = {};
+
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', function() {
+            checkAuthState();
+            setupEventListeners();
+            setupOTPInputs();
+        });
+
+        // Check authentication state
+        function checkAuthState() {
+            auth.onAuthStateChanged(user => {
+                if (user) {
+                    currentUser = user;
+                    updateUserNavigation(user);
+                    loadUserDashboard(user);
+                } else {
+                    showLanding();
+                }
+            });
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            document.getElementById('customerLoginForm').addEventListener('submit', sendCustomerOTP);
+            document.getElementById('bookingForm').addEventListener('submit', searchAvailableCaptains);
+            document.getElementById('navLogin').addEventListener('click', showCustomerLogin);
+            document.getElementById('navSignup').addEventListener('click', showCaptainSignup);
+            document.getElementById('navLogout').addEventListener('click', logout);
+            document.getElementById('userSearch').addEventListener('input', searchUsers);
+        }
+
+        // Setup OTP inputs
+        function setupOTPInputs() {
+            const otpInputs = document.querySelectorAll('.otp-input');
+            otpInputs.forEach((input, index) => {
+                input.addEventListener('input', function() {
+                    if (this.value.length === 1 && index < otpInputs.length - 1) {
+                        otpInputs[index + 1].focus();
+                    }
+                });
+                input.addEventListener('keydown', function(e) {
+                    if (e.key === 'Backspace' && this.value === '' && index > 0) {
+                        otpInputs[index - 1].focus();
+                    }
+                });
+            });
+        }
+
+        // Navigation functions
+        function showLanding() {
+            hideAllSections();
+            document.getElementById('landingSection').classList.remove('hidden');
+        }
+
+        function showCustomerLogin() {
+            hideAllSections();
+            document.getElementById('customerLoginSection').classList.remove('hidden');
+        }
+
+        function showCaptainSignup() {
+            hideAllSections();
+            document.getElementById('captainSignupSection').classList.remove('hidden');
+            resetCaptainForm();
+        }
+
+        function hideAllSections() {
+            const sections = ['landingSection', 'customerLoginSection', 'captainSignupSection', 'customerDashboard', 'captainDashboard', 'adminDashboard'];
+            sections.forEach(section => {
+                document.getElementById(section).classList.add('hidden');
+            });
+        }
+
+        // Customer Authentication
+        function sendCustomerOTP(e) {
+            e.preventDefault();
+            const phone = document.getElementById('customerPhone').value;
+            showToast('OTP sent to ' + phone);
+            document.getElementById('otpSection').classList.remove('hidden');
+            setTimeout(() => {
+                const otpInputs = document.querySelectorAll('.otp-input');
+                otpInputs[0].value = '1'; otpInputs[1].value = '2'; otpInputs[2].value = '3';
+                otpInputs[3].value = '4'; otpInputs[4].value = '5'; otpInputs[5].value = '6';
+            }, 1000);
+        }
+
+        function verifyOTP() {
+            const otpInputs = document.querySelectorAll('.otp-input');
+            const otp = Array.from(otpInputs).map(input => input.value).join('');
+            if (otp === '123456') {
+                const phone = document.getElementById('customerPhone').value;
+                auth.signInAnonymously().then(() => {
+                    const user = auth.currentUser;
+                    return db.collection('users').doc(user.uid).set({
+                        type: 'customer', phone: phone, createdAt: new Date()
+                    });
+                }).then(() => {
+                    showToast('Login successful!');
+                    showCustomerDashboard();
+                }).catch(error => {
+                    showToast('Error: ' + error.message, 'error');
+                });
+            } else {
+                showToast('Invalid OTP', 'error');
+            }
+        }
+
+        // Captain Registration Multi-step Form
+        function nextStep(step) {
+            if (validateStep(step)) {
+                saveStepData(step);
+                document.getElementById(`step${step}`).classList.add('hidden');
+                document.getElementById(`step${step + 1}`).classList.remove('hidden');
+                updateProgressBar(step + 1);
+                currentStep = step + 1;
+                if (step + 1 === 4) populateReview();
+            }
+        }
+
+        function prevStep(step) {
+            document.getElementById(`step${step}`).classList.add('hidden');
+            document.getElementById(`step${step - 1}`).classList.remove('hidden');
+            updateProgressBar(step - 1);
+            currentStep = step - 1;
+        }
+
+        function validateStep(step) {
+            let isValid = true;
+            if (step === 1) {
+                const required = ['captainName', 'captainEmail', 'captainPhone', 'captainDOB', 'captainAddress', 'captainCity'];
+                required.forEach(field => {
+                    if (!document.getElementById(field).value) {
+                        isValid = false;
+                        showToast('Please fill all required fields', 'error');
+                    }
+                });
+            } else if (step === 2) {
+                const required = ['vehicleType', 'vehicleBrand', 'vehicleModel', 'vehicleNumber', 'registrationYear', 'vehicleColor'];
+                required.forEach(field => {
+                    if (!document.getElementById(field).value) {
+                        isValid = false;
+                        showToast('Please fill all required fields', 'error');
+                    }
+                });
+            } else if (step === 3) {
+                const required = ['idProof', 'drivingLicense', 'vehicleRegistration', 'insurance'];
+                required.forEach(field => {
+                    if (!uploadedFiles[field]) {
+                        isValid = false;
+                        showToast('Please upload all required documents', 'error');
+                    }
+                });
+            }
+            return isValid;
+        }
+
+        function saveStepData(step) {
+            if (step === 1) {
+                captainData.personal = {
+                    name: document.getElementById('captainName').value,
+                    email: document.getElementById('captainEmail').value,
+                    phone: document.getElementById('captainPhone').value,
+                    dob: document.getElementById('captainDOB').value,
+                    address: document.getElementById('captainAddress').value,
+                    city: document.getElementById('captainCity').value
+                };
+            } else if (step === 2) {
+                captainData.vehicle = {
+                    type: document.getElementById('vehicleType').value,
+                    brand: document.getElementById('vehicleBrand').value,
+                    model: document.getElementById('vehicleModel').value,
+                    number: document.getElementById('vehicleNumber').value,
+                    registrationYear: document.getElementById('registrationYear').value,
+                    color: document.getElementById('vehicleColor').value
+                };
+            }
+        }
+
+        function updateProgressBar(step) {
+            for (let i = 1; i <= 4; i++) {
+                const circle = document.getElementById(`step${i}Circle`);
+                const progress = document.getElementById(`progress${i}`);
+                if (i < step) {
+                    circle.classList.remove('bg-gray-300');
+                    circle.classList.add('bg-green-500');
+                    if (progress) progress.style.width = '100%';
+                } else if (i === step) {
+                    circle.classList.remove('bg-gray-300');
+                    circle.classList.add('bg-purple-600');
+                    if (progress) progress.style.width = '50%';
+                } else {
+                    circle.classList.remove('bg-purple-600', 'bg-green-500');
+                    circle.classList.add('bg-gray-300');
+                    if (progress) progress.style.width = '0%';
+                }
+            }
+        }
+
+        function populateReview() {
+            const reviewContent = document.getElementById('reviewContent');
+            reviewContent.innerHTML = `
+                <div class="bg-gray-50 rounded-lg p-4">
+                    <h4 class="font-semibold mb-2">Personal Information</h4>
+                    <p><strong>Name:</strong> ${captainData.personal.name}</p>
+                    <p><strong>Email:</strong> ${captainData.personal.email}</p>
+                    <p><strong>Phone:</strong> ${captainData.personal.phone}</p>
+                    <p><strong>Address:</strong> ${captainData.personal.address}, ${captainData.personal.city}</p>
+                </div>
+                <div class="bg-gray-50 rounded-lg p-4">
+                    <h4 class="font-semibold mb-2">Vehicle Information</h4>
+                    <p><strong>Type:</strong> ${captainData.vehicle.type}</p>
+                    <p><strong>Brand:</strong> ${captainData.vehicle.brand} ${captainData.vehicle.model}</p>
+                    <p><strong>Number:</strong> ${captainData.vehicle.number}</p>
+                    <p><strong>Color:</strong> ${captainData.vehicle.color}</p>
+                </div>
+                <div class="bg-gray-50 rounded-lg p-4">
+                    <h4 class="font-semibold mb-2">Documents</h4>
+                    <p>✓ ID Proof uploaded</p>
+                    <p>✓ Driving License uploaded</p>
+                    <p>✓ Vehicle Registration uploaded</p>
+                    <p>✓ Insurance Certificate uploaded</p>
+                </div>
+            `;
+        }
+
+        function handleFileUpload(type, input) {
+            const file = input.files[0];
+            if (file) {
+                uploadedFiles[type] = file;
+                const preview = document.getElementById(`${type}Preview`);
+                preview.innerHTML = `<div class="mt-2 p-2 bg-green-50 rounded text-green-700"><i class="fas fa-check-circle mr-2"></i>${file.name}</div>`;
+            }
+        }
+
+        function submitCaptainRegistration() {
+            auth.signInAnonymously().then(() => {
+                const user = auth.currentUser;
+                const uploadPromises = Object.keys(uploadedFiles).map(fileType => {
+                    const file = uploadedFiles[fileType];
+                    const storageRef = storage.ref(`captains/${user.uid}/${fileType}`);
+                    return storageRef.put(file);
+                });
+                return Promise.all(uploadPromises);
+            }).then(() => {
+                const user = auth.currentUser;
+                return db.collection('users').doc(user.uid).set({
+                    type: 'captain',
+                    personal: captainData.personal,
+                    vehicle: captainData.vehicle,
+                    status: 'pending',
+                    createdAt: new Date(),
+                    documents: Object.keys(uploadedFiles)
+                });
+            }).then(() => {
+                showToast('Registration submitted successfully! Please wait for admin approval.');
+                showCaptainDashboard();
+            }).catch(error => {
+                showToast('Error: ' + error.message, 'error');
+            });
+        }
+
+        function resetCaptainForm() {
+            currentStep = 1;
+            captainData = {};
+            uploadedFiles = {};
+            for (let i = 1; i <= 4; i++) {
+                document.getElementById(`step${i}`).classList.add('hidden');
+            }
+            document.getElementById('step1').classList.remove('hidden');
+            updateProgressBar(1);
+            document.querySelectorAll('#captainSignupSection input, #captainSignupSection select').forEach(input => {
+                input.value = '';
+            });
+            document.querySelectorAll('[id$="Preview"]').forEach(preview => {
+                preview.innerHTML = '';
+            });
+        }
+
+        // Dashboard Functions
+        function loadUserDashboard(user) {
+            db.collection('users').doc(user.uid).get().then(doc => {
+                if (doc.exists) {
+                    const userData = doc.data();
+                    if (userData.type === 'customer') {
+                        showCustomerDashboard();
+                    } else if (userData.type === 'captain') {
+                        showCaptainDashboard();
+                    } else if (userData.type === 'admin') {
+                        showAdminDashboard();
+                    }
+                }
+            });
+        }
+
+        function showCustomerDashboard() {
+            hideAllSections();
+            document.getElementById('customerDashboard').classList.remove('hidden');
+            loadBookingHistory();
+        }
+
+        function showCaptainDashboard() {
+            hideAllSections();
+            document.getElementById('captainDashboard').classList.remove('hidden');
+            loadCaptainData();
+            loadRideRequests();
+        }
+
+        function showAdminDashboard() {
+            hideAllSections();
+            document.getElementById('adminDashboard').classList.remove('hidden');
+            loadAdminStats();
+            loadPendingCaptains();
+            loadAllUsers();
+        }
+
+        // Customer Dashboard Functions
+        function searchAvailableCaptains(e) {
+            e.preventDefault();
+            const bookingData = {
+                pickup: document.getElementById('pickupLocation').value,
+                drop: document.getElementById('dropLocation').value,
+                vehicleType: document.getElementById('rideVehicleType').value,
+                dateTime: document.getElementById('rideDateTime').value,
+                customerId: currentUser.uid
+            };
+            db.collection('users').where('type', '==', 'captain').where('status', '==', 'approved').get()
+                .then(snapshot => {
+                    const captains = [];
+                    snapshot.forEach(doc => {
+                        captains.push({ id: doc.id, ...doc.data() });
+                    });
+                    displayAvailableCaptains(captains, bookingData);
+                });
+        }
+
+        function displayAvailableCaptains(captains, bookingData) {
+            const captainsList = document.getElementById('captainsList');
+            const availableSection = document.getElementById('availableCaptains');
+            if (captains.length === 0) {
+                captainsList.innerHTML = '<p class="text-gray-500">No captains available at the moment.</p>';
+            } else {
+                captainsList.innerHTML = captains.map(captain => `
+                    <div class="border border-gray-200 rounded-lg p-4 hover-scale">
+                        <div class="flex items-center mb-2">
+                            <div class="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center">
+                                <i class="fas fa-user text-purple-600"></i>
+                            </div>
+                            <div class="ml-3">
+                                <h4 class="font-semibold">${captain.personal.name}</h4>
+                                <p class="text-sm text-gray-600">${captain.vehicle.type} - ${captain.vehicle.brand}</p>
+                            </div>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-green-600 font-semibold">₹${Math.floor(Math.random() * 500 + 100)}</span>
+                            <button onclick="bookCaptain('${captain.id}', '${JSON.stringify(bookingData).replace(/"/g, '&quot;')}')" class="bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700 transition">Book</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            availableSection.classList.remove('hidden');
+        }
+
+        function bookCaptain(captainId, bookingDataStr) {
+            const bookingData = JSON.parse(bookingDataStr.replace(/&quot;/g, '"'));
+            db.collection('bookings').add({
+                ...bookingData,
+                captainId: captainId,
+                status: 'pending',
+                createdAt: new Date()
+            }).then(() => {
+                showToast('Booking request sent to captain!');
+                document.getElementById('availableCaptains').classList.add('hidden');
+                loadBookingHistory();
+            }).catch(error => {
+                showToast('Error: ' + error.message, 'error');
+            });
+        }
+
+        function loadBookingHistory() {
+            db.collection('bookings').where('customerId', '==', currentUser.uid).get()
+                .then(snapshot => {
+                    const bookings = [];
+                    snapshot.forEach(doc => {
+                        bookings.push({ id: doc.id, ...doc.data() });
+                    });
+                    displayBookingHistory(bookings);
+                });
+        }
+
+        function displayBookingHistory(bookings) {
+            const historyDiv = document.getElementById('bookingHistory');
+            if (bookings.length === 0) {
+                historyDiv.innerHTML = '<p class="text-gray-500">No bookings yet.</p>';
+            } else {
+                historyDiv.innerHTML = bookings.map(booking => `
+                    <div class="border border-gray-200 rounded-lg p-4">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="font-semibold">${booking.pickup} → ${booking.drop}</p>
+                                <p class="text-sm text-gray-600">${booking.vehicleType} • ${new Date(booking.dateTime).toLocaleString()}</p>
+                            </div>
+                            <span class="px-3 py-1 rounded-full text-sm font-semibold ${booking.status === 'completed' ? 'bg-green-100 text-green-800' : booking.status === 'pending' ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800'}">${booking.status}</span>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // Captain Dashboard Functions
+        function loadCaptainData() {
+            db.collection('users').doc(currentUser.uid).get().then(doc => {
+                if (doc.exists) {
+                    const captainData = doc.data();
+                    updateCaptainStatus(captainData.status);
+                    if (captainData.status === 'approved') {
+                        loadCaptainEarnings();
+                    }
+                }
+            });
+        }
+
+        function updateCaptainStatus(status) {
+            const statusText = document.getElementById('captainStatusText');
+            const statusBadge = document.getElementById('statusBadge');
+            switch(status) {
+                case 'pending':
+                    statusText.textContent = 'Your application is under review';
+                    statusBadge.className = 'px-4 py-2 bg-yellow-100 text-yellow-800 rounded-full font-semibold';
+                    statusBadge.innerHTML = '<i class="fas fa-clock mr-2"></i>Pending';
+                    break;
+                case 'approved':
+                    statusText.textContent = 'You are approved to accept rides';
+                    statusBadge.className = 'px-4 py-2 bg-green-100 text-green-800 rounded-full font-semibold';
+                    statusBadge.innerHTML = '<i class="fas fa-check-circle mr-2"></i>Approved';
+                    break;
+                case 'rejected':
+                    statusText.textContent = 'Your application was rejected';
+                    statusBadge.className = 'px-4 py-2 bg-red-100 text-red-800 rounded-full font-semibold';
+                    statusBadge.innerHTML = '<i class="fas fa-times-circle mr-2"></i>Rejected';
+                    break;
+            }
+        }
+
+        function loadCaptainEarnings() {
+            document.getElementById('todayEarnings').textContent = Math.floor(Math.random() * 2000 + 500);
+            document.getElementById('weeklyEarnings').textContent = Math.floor(Math.random() * 10000 + 2000);
+            document.getElementById('totalRides').textContent = Math.floor(Math.random() * 100 + 10);
+        }
+
+        function loadRideRequests() {
+            db.collection('bookings').where('captainId', '==', currentUser.uid).where('status', '==', 'pending').get()
+                .then(snapshot => {
+                    const requests = [];
+                    snapshot.forEach(doc => {
+                        requests.push({ id: doc.id, ...doc.data() });
+                    });
+                    displayRideRequests(requests);
+                });
+        }
+
+        function displayRideRequests(requests) {
+            const requestsDiv = document.getElementById('rideRequests');
+            if (requests.length === 0) {
+                requestsDiv.innerHTML = '<p class="text-gray-500">No ride requests at the moment.</p>';
+            } else {
+                requestsDiv.innerHTML = requests.map(request => `
+                    <div class="border border-gray-200 rounded-lg p-4">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="font-semibold">${request.pickup} → ${request.drop}</p>
+                                <p class="text-sm text-gray-600">${request.vehicleType} • ${new Date(request.dateTime).toLocaleString()}</p>
+                            </div>
+                            <div class="space-x-2">
+                                <button onclick="acceptRide('${request.id}')" class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 transition">Accept</button>
+                                <button onclick="rejectRide('${request.id}')" class="bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700 transition">Reject</button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function acceptRide(bookingId) {
+            db.collection('bookings').doc(bookingId).update({
+                status: 'accepted',
+                acceptedAt: new Date()
+            }).then(() => {
+                showToast('Ride accepted!');
+                loadRideRequests();
+            }).catch(error => {
+                showToast('Error: ' + error.message, 'error');
+            });
+        }
+
+        function rejectRide(bookingId) {
+            db.collection('bookings').doc(bookingId).update({
+                status: 'rejected',
+                rejectedAt: new Date()
+            }).then(() => {
+                showToast('Ride rejected');
+                loadRideRequests();
+            }).catch(error => {
+                showToast('Error: ' + error.message, 'error');
+            });
+        }
+
+        // Admin Dashboard Functions
+        function loadAdminStats() {
+            db.collection('users').where('type', '==', 'customer').get().then(snapshot => {
+                document.getElementById('totalCustomers').textContent = snapshot.size;
+            });
+            db.collection('users').where('type', '==', 'captain').get().then(snapshot => {
+                document.getElementById('totalCaptains').textContent = snapshot.size;
+            });
+            db.collection('users').where('type', '==', 'captain').where('status', '==', 'pending').get().then(snapshot => {
+                document.getElementById('pendingApprovals').textContent = snapshot.size;
+            });
+            db.collection('bookings').get().then(snapshot => {
+                document.getElementById('totalBookings').textContent = snapshot.size;
+            });
+        }
+
+        function loadPendingCaptains() {
+            db.collection('users').where('type', '==', 'captain').where('status', '==', 'pending').get()
+                .then(snapshot => {
+                    const captains = [];
+                    snapshot.forEach(doc => {
+                        captains.push({ id: doc.id, ...doc.data() });
+                    });
+                    displayPendingCaptains(captains);
+                });
+        }
+
+        function displayPendingCaptains(captains) {
+            const pendingDiv = document.getElementById('pendingCaptains');
+            if (captains.length === 0) {
+                pendingDiv.innerHTML = '<p class="text-gray-500">No pending captain applications.</p>';
+            } else {
+                pendingDiv.innerHTML = captains.map(captain => `
+                    <div class="border border-gray-200 rounded-lg p-4">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h4 class="font-semibold">${captain.personal.name}</h4>
+                                <p class="text-sm text-gray-600">${captain.personal.email} • ${captain.personal.phone}</p>
+                                <p class="text-sm text-gray-600">${captain.vehicle.type} - ${captain.vehicle.brand} ${captain.vehicle.model}</p>
+                            </div>
+                            <div class="space-x-2">
+                                <button onclick="viewCaptainDocuments('${captain.id}')" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition">View Documents</button>
+                                <button onclick="approveCaptain('${captain.id}')" class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 transition">Approve</button>
+                                <button onclick="rejectCaptain('${captain.id}')" class="bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700 transition">Reject</button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function viewCaptainDocuments(captainId) {
+            showToast('Document viewer would open here');
+        }
+
+        function approveCaptain(captainId) {
+            db.collection('users').doc(captainId).update({
+                status: 'approved',
+                approvedAt: new Date()
+            }).then(() => {
+                showToast('Captain approved successfully!');
+                loadPendingCaptains();
+                loadAdminStats();
+            }).catch(error => {
+                showToast('Error: ' + error.message, 'error');
+            });
+        }
+
+        function rejectCaptain(captainId) {
+            db.collection('users').doc(captainId).update({
+                status: 'rejected',
+                rejectedAt: new Date()
+            }).then(() => {
+                showToast('Captain application rejected');
+                loadPendingCaptains();
+                loadAdminStats();
+            }).catch(error => {
+                showToast('Error: ' + error.message, 'error');
+            });
+        }
+
+        function loadAllUsers() {
+            db.collection('users').get().then(snapshot => {
+                const users = [];
+                snapshot.forEach(doc => {
+                    users.push({ id: doc.id, ...doc.data() });
+                });
+                displayAllUsers(users);
+            });
+        }
+
+        function displayAllUsers(users) {
+            const usersDiv = document.getElementById('allUsers');
+            usersDiv.innerHTML = `
+                <table class="min-w-full bg-white">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Contact</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        ${users.map(user => `
+                            <tr>
+                                <td class="px-6 py-4 whitespace-nowrap">${user.personal ? user.personal.name : (user.phone || 'Anonymous')}</td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${user.type === 'customer' ? 'bg-blue-100 text-blue-800' : user.type === 'captain' ? 'bg-green-100 text-green-800' : 'bg-purple-100 text-purple-800'}">${user.type}</span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${user.personal ? user.personal.email : (user.phone || 'N/A')}</td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    ${user.status ? `<span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${user.status === 'approved' ? 'bg-green-100 text-green-800' : user.status === 'pending' ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800'}">${user.status}</span>` : '-'}
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                    <button onclick="viewUserDetails('${user.id}')" class="text-indigo-600 hover:text-indigo-900">View</button>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        function searchUsers() {
+            const searchTerm = document.getElementById('userSearch').value.toLowerCase();
+            db.collection('users').get().then(snapshot => {
+                const users = [];
+                snapshot.forEach(doc => {
+                    const userData = doc.data();
+                    const name = userData.personal ? userData.personal.name.toLowerCase() : '';
+                    const email = userData.personal ? userData.personal.email.toLowerCase() : '';
+                    const phone = userData.phone ? userData.phone.toLowerCase() : '';
+                    if (name.includes(searchTerm) || email.includes(searchTerm) || phone.includes(searchTerm)) {
+                        users.push({ id: doc.id, ...userData });
+                    }
+                });
+                displayAllUsers(users);
+            });
+        }
+
+        function viewUserDetails(userId) {
+            showToast('User details modal would open here');
+        }
+
+        // Utility Functions
+        function updateUserNavigation(user) {
+            document.getElementById('navLogin').classList.add('hidden');
+            document.getElementById('navSignup').classList.add('hidden');
+            document.getElementById('navUserInfo').classList.remove('hidden');
+            document.getElementById('navUserInfo').style.display = 'flex';
+            db.collection('users').doc(user.uid).get().then(doc => {
+                if (doc.exists) {
+                    const userData = doc.data();
+                    const name = userData.personal ? userData.personal.name : 'User';
+                    document.getElementById('navUserName').textContent = name;
+                }
+            });
+        }
+
+        function logout() {
+            auth.signOut().then(() => {
+                currentUser = null;
+                document.getElementById('navLogin').classList.remove('hidden');
+                document.getElementById('navSignup').classList.remove('hidden');
+                document.getElementById('navUserInfo').classList.add('hidden');
+                showLanding();
+                showToast('Logged out successfully');
+            });
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toastMessage');
+            toastMessage.textContent = message;
+            if (type === 'error') {
+                toast.className = 'fixed bottom-4 right-4 bg-red-500 text-white px-6 py-3 rounded-lg shadow-lg fade-in';
+            } else {
+                toast.className = 'fixed bottom-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg fade-in';
+            }
+            toast.classList.remove('hidden');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
